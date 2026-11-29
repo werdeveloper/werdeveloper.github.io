@@ -1,6 +1,9 @@
 /* =========================================================
    Portfolio interactions: plain JS, no libraries
    ========================================================= */
+// Folder this script is served from, so the same page works at "/" and "/portfolio/".
+const ASSET_BASE = document.currentScript ? new URL(".", document.currentScript.src).href : "";
+
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -220,7 +223,7 @@
     projects: () => "IBAMS      Ministry of Defence (5,000+ officers)\nUKPSC      Recruitment portal\nNCF/SDMS   Ministry of Education\nNILP       National literacy survey\nMSEMIS     Ministry of Minority Affairs",
     experience: () => "2021 → now   Senior Software Developer, NetProphets\n2017 → 2021  Senior Software Engineer, Hannu Tech",
     contact: () => `mobile    <a href="tel:+919899806778">${LINKS.phone}</a>\nemail     <a href="mailto:${LINKS.email}">${LINKS.email}</a>\nlinkedin  ${a(LINKS.linkedin, "in/deepchand-jayswal")}\ngithub    ${a(LINKS.github, "github.com/werdeveloper")}`,
-    resume: () => { const l = document.createElement("a"); l.href = "resume.pdf"; l.download = ""; l.click(); return "Downloading resume.pdf ..."; },
+    resume: () => { const l = document.createElement("a"); l.href = ASSET_BASE + "resume.pdf"; l.download = ""; l.click(); return "Downloading resume.pdf ..."; },
     whoami: () => "a recruiter, probably 👀  Try <span class='k'>sudo hire-me</span>",
     "sudo hire-me": () => { setTimeout(() => $("#contact").scrollIntoView({ behavior: "smooth" }), 600); return "Permission granted ✓ Opening contact ..."; },
     clear: () => { out.innerHTML = ""; return null; },
