@@ -24,18 +24,6 @@ const ASSET_BASE = document.currentScript ? new URL(".", document.currentScript.
     phone: "+91 98998 06778",
   };
 
-  /* ---------- Accent colour dots ---------- */
-  const ACCENTS = ["purple", "blue", "green", "orange"];
-  const setAccent = name => {
-    if (!ACCENTS.includes(name)) return false;
-    if (name === "purple") delete root.dataset.accent; else root.dataset.accent = name;
-    $$(".accents button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.accent === name)));
-    store.set("accent", name);
-    return true;
-  };
-  setAccent(store.get("accent") || "purple");
-  $$(".accents button").forEach(b => b.addEventListener("click", () => setAccent(b.dataset.accent)));
-
   /* ---------- Nav ---------- */
   const nav = $("#nav");
   const onScroll = () => nav.classList.toggle("is-scrolled", window.scrollY > 10);
@@ -96,6 +84,7 @@ const ASSET_BASE = document.currentScript ? new URL(".", document.currentScript.
     ["Secure APIs", "Node.js, Express, PostgreSQL"],
     ["React Frontends", "Dashboards, Streaming UIs"],
     ["AI Features", "LLM, RAG, Vector Search"],
+    ["Python & Data", "FastAPI, NumPy, Pandas"],
     ["Async Systems", "Bull, Redis, Puppeteer"],
     ["Gov-scale Platforms", "MoD, MoE, UKPSC"],
   ];
@@ -214,11 +203,10 @@ const ASSET_BASE = document.currentScript ? new URL(".", document.currentScript.
       "  <span class='k'>experience</span>  work history",
       "  <span class='k'>contact</span>     phone, email, links",
       "  <span class='k'>resume</span>      download my resume",
-      "  <span class='k'>theme</span> &lt;purple|blue|green|orange&gt;",
       "  <span class='k'>clear</span>       clear the screen",
     ].join("\n"),
     about: () => "Deepchand Jayswal: Senior Full Stack Developer, 9 years.\nNode.js + React.js. Secure platforms for MoD, MoE, MoMA and UKPSC.\nNow building AI features with LLMs and RAG.",
-    skills: () => "<span class='k'>frontend</span>  React.js, Hooks, Vite\n<span class='k'>backend</span>   Node.js, Express, REST, Joi\n<span class='k'>data</span>      PostgreSQL, MySQL, Redis, Sequelize\n<span class='k'>ai</span>        Llama 3, RAG, LangChain, ChromaDB\n<span class='k'>devops</span>    Docker, CI/CD, AWS, Sentry",
+    skills: () => "<span class='k'>frontend</span>  React.js, Hooks, Vite\n<span class='k'>backend</span>   Node.js, Express, REST, Joi\n<span class='k'>data</span>      PostgreSQL, MySQL, Redis, Sequelize\n<span class='k'>ai</span>        Llama 3, RAG, LangChain, ChromaDB\n<span class='k'>python</span>    FastAPI, NumPy, Pandas\n<span class='k'>devops</span>    Docker, CI/CD, AWS, Sentry",
     ai: () => `1. Local RAG Chatbot  → ${a(LINKS.rag, "github")}\n   chat with your PDFs, cited answers, ChromaDB\n2. Local LLM Chatbot  → ${a(LINKS.llm, "github")}\n   streaming Llama 3 chat, React + Node/FastAPI`,
     projects: () => "IBAMS      Ministry of Defence (5,000+ officers)\nUKPSC      Recruitment portal\nNCF/SDMS   Ministry of Education\nNILP       National literacy survey\nMSEMIS     Ministry of Minority Affairs",
     experience: () => "2021 → now   Senior Software Developer, NetProphets\n2017 → 2021  Senior Software Engineer, Hannu Tech",
@@ -233,11 +221,7 @@ const ASSET_BASE = document.currentScript ? new URL(".", document.currentScript.
     if (!cmd) return;
     print(esc(cmd), "cmd");
     history.push(cmd); hIdx = history.length;
-    const [name, arg] = cmd.toLowerCase().split(" ");
-    if (name === "theme") {
-      print(setAccent(arg) ? `Accent set to <span class='k'>${esc(arg)}</span>` : "Usage: theme purple|blue|green|orange");
-      return;
-    }
+    const [name] = cmd.toLowerCase().split(" ");
     const fn = commands[cmd.toLowerCase()] || commands[name];
     if (!fn) { print(`command not found: ${esc(name)}. Type <span class='k'>help</span>`); return; }
     const res = fn();
@@ -249,25 +233,6 @@ const ASSET_BASE = document.currentScript ? new URL(".", document.currentScript.
     if (e.key === "ArrowDown") { hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] || ""; e.preventDefault(); }
   });
   $("#shell").addEventListener("click", e => { if (!e.target.closest("a")) input.focus({ preventScroll: true }); });
-
-  /* ---------- Cursor ring (mouse devices only) ---------- */
-  if (window.matchMedia("(pointer: fine)").matches && !reduceMotion) {
-    const ring = document.createElement("div"); ring.className = "cursor";
-    const dot = document.createElement("div"); dot.className = "cursor-dot";
-    document.body.append(ring, dot);
-    let mx = -100, my = -100, rx = -100, ry = -100;
-    window.addEventListener("pointermove", e => {
-      mx = e.clientX; my = e.clientY;
-      dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
-      ring.classList.toggle("is-hover", !!e.target.closest("a, button, input, .project"));
-    }, { passive: true });
-    const follow = () => {
-      rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-      ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
-      requestAnimationFrame(follow);
-    };
-    follow();
-  }
 
   /* ---------- Request pipeline ---------- */
   const stages = [
